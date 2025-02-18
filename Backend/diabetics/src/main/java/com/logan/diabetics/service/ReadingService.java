@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -51,6 +53,16 @@ public class ReadingService {
             responseMsg.setMessage("Something went wrong");
             responseMsg.setStatus(false);
             return new ResponseEntity<>(responseMsg, HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    public List<Reading> getReadingsByUsername(String username) {
+        Optional<AppUser> user = userDao.findByUsername(username);
+        if(user.isPresent()){
+            return user.map(u -> readingDao.findByAppUser(u)).orElse(List.of());
+        }
+        else{
+            return new ArrayList<>();
         }
     }
 }

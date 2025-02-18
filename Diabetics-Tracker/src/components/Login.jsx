@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-export const Login = () => {
+export const Login = ({onLoginSuccess}) => {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const navigate = useNavigate();
@@ -27,7 +27,7 @@ export const Login = () => {
 
             const data = await response.json();
             console.log("data", data);
-            sessionStorage.setItem("authenticated", "true");
+            onLoginSuccess();
             navigate("/dashboard");
         }
         catch(err){

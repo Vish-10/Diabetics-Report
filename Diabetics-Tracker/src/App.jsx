@@ -5,25 +5,21 @@ import { Dashboard } from './components/Dashboard';
 import './App.css'
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    sessionStorage.getItem('authenticated') === 'true'
+  );
 
-  // Check authentication on initial render
-  useEffect(() => {
-    // Assuming sessionStorage holds a flag for authentication
-    const authStatus = sessionStorage.getItem('authenticated');
-    if (authStatus === 'true') {
-      setIsAuthenticated(true);
-    } else {
-      setIsAuthenticated(false);
-    }
-  }, []);
+  const handleLoginSuccess = () => {
+    sessionStorage.setItem('authenticated', 'true');
+    setIsAuthenticated(true);
+  }
 
   return (
     <>
       <BrowserRouter>
         <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Login onLoginSuccess = {handleLoginSuccess} />} />
+          <Route path="/dashboard" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} />
 
           <Route path="/" element = {<Navigate to="/login" />} />
         </Routes>
