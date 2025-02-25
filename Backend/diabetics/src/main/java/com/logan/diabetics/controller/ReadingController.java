@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("readings")
@@ -26,5 +27,10 @@ public class ReadingController {
     @GetMapping("users/{username}/readings")
     public List<Reading> getReadingsByUsername(@PathVariable String username){
         return  readingService.getReadingsByUsername(username);
+    }
+
+    @GetMapping("users/{username}/hba1c")
+    public Double getHba1c(@PathVariable String username){
+        return readingService.calculateHba1c(username);
     }
 }

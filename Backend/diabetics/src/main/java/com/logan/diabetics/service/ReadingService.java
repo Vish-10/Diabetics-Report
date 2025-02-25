@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -64,5 +65,18 @@ public class ReadingService {
         else{
             return new ArrayList<>();
         }
+    }
+
+    public Double calculateHba1c(String username) {
+        Optional<AppUser> appUser = userDao.findByUsername(username);
+        if(appUser.isEmpty()){
+            throw new RuntimeException("User not found");
+        }
+
+        LocalDateTime threeMonthsAgo = LocalDateTime.now().minusMonths(3);
+
+        Double avgGlucose = readingDao.findAverageGlucoseLevel(appUser.get(), threeMonthsAgo);
+
+        return avgGlucose != null ? (avgGlucose + 46.7) / 28.7 : 0.0;
     }
 }

@@ -28,6 +28,7 @@ export const Login = ({onLoginSuccess}) => {
             const data = await response.json();
             console.log("data", data);
             onLoginSuccess();
+            sessionStorage.setItem('username', username);
             navigate("/dashboard");
         }
         catch(err){
