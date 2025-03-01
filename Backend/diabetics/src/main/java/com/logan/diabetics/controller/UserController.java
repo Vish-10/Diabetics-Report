@@ -26,4 +26,12 @@ public class UserController {
         return userService.login(curUser);
     }
 
+    @GetMapping("summary/{username}")
+    public ResponseEntity<String> getSummary(@PathVariable String username){
+        AppUser user = new AppUser();
+        user.setUsername(username);
+        String summary = userService.generateSummary(user);
+        return ResponseEntity.ok(summary);
+    }
+
 }
