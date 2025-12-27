@@ -2,7 +2,7 @@ package com.logan.diabetics.controller;
 
 import com.logan.diabetics.model.AppUser;
 import com.logan.diabetics.model.JwtResponse;
-import com.logan.diabetics.model.JwtUtil;
+import com.logan.diabetics.config.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;

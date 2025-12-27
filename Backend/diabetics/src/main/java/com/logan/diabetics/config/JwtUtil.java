@@ -1,4 +1,4 @@
-package com.logan.diabetics.model;
+package com.logan.diabetics.config;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

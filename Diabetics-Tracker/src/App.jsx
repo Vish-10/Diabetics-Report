@@ -9,11 +9,6 @@ function App() {
     sessionStorage.getItem('authenticated') === 'true'
   );
 
-  const handleLoginSuccess = () => {
-    sessionStorage.setItem('authenticated', 'true');
-    setIsAuthenticated(true);
-  }
-
   return (
     <>
       <BrowserRouter>
