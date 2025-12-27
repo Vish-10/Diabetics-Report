@@ -1,16 +1,15 @@
 package com.logan.diabetics.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.logan.diabetics.dao.ReadingDao;
-import com.logan.diabetics.dao.UserDao;
+import com.logan.diabetics.repository.ReadingRepository;
+import com.logan.diabetics.repository.UserRepository;
 import com.logan.diabetics.model.AppUser;
 import com.logan.diabetics.model.Reading;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -23,10 +22,13 @@ import java.util.Optional;
 public class UserService {
 
     @Autowired
-    UserDao userDao;
+    UserRepository userRepository;
 
     @Autowired
-    ReadingDao readingDao;
+    ReadingRepository readingRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Value("${spring.ai.openai.apikey}")
     private String apiKey;
@@ -37,7 +39,9 @@ public class UserService {
 
     public ResponseEntity<Boolean> addUser(AppUser newUser) {
         try{
-            userDao.save(newUser);
+            String encodedPassword = passwordEncoder.encode(newUser.getPassword());
+            newUser.setPassword(encodedPassword);
+            userRepository.save(newUser);
             return new ResponseEntity<>(true, HttpStatus.OK);
         }
         catch(Exception e){
@@ -49,7 +53,7 @@ public class UserService {
 
     public ResponseEntity<Boolean> login(AppUser curUser) {
         try{
-            Optional<AppUser> userOptional = userDao.findByUsername(curUser.getUsername());
+            Optional<AppUser> userOptional = userRepository.findByUsername(curUser.getUsername());
             if(userOptional.isPresent()){
                 AppUser dbUser = userOptional.get();
                 return new ResponseEntity<>(dbUser.getPassword().equals(curUser.getPassword()), HttpStatus.OK);
@@ -79,7 +83,7 @@ public class UserService {
     }
 
     private List<Reading> getReadingsForUser(AppUser user) {
-        return readingDao.findByAppUser(user);
+        return readingRepository.findByAppUser(user);
     }
 
     private String callAIService(String prompt){

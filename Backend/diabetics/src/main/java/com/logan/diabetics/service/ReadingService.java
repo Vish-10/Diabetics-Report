@@ -1,7 +1,7 @@
 package com.logan.diabetics.service;
 
-import com.logan.diabetics.dao.ReadingDao;
-import com.logan.diabetics.dao.UserDao;
+import com.logan.diabetics.repository.ReadingRepository;
+import com.logan.diabetics.repository.UserRepository;
 import com.logan.diabetics.model.AppUser;
 import com.logan.diabetics.model.Reading;
 import com.logan.diabetics.model.ResponseMessage;
@@ -13,24 +13,23 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Service
 public class ReadingService {
 
     @Autowired
-    private UserDao userDao;
+    private UserRepository userRepository;
 
     @Autowired
-    private ReadingDao readingDao;
+    private ReadingRepository readingRepository;
 
     @Autowired
     private ResponseMessage responseMsg;
 
     public ResponseEntity<ResponseMessage> addUserReading(String username, double curReading, String fastingDetail) {
         try {
-            Optional<AppUser> optionalUser = userDao.findByUsername(username);
+            Optional<AppUser> optionalUser = userRepository.findByUsername(username);
             if(optionalUser.isPresent()){
                 Reading newReading = new Reading();
                 newReading.setAppUser(optionalUser.get());
@@ -38,7 +37,7 @@ public class ReadingService {
                 newReading.setFastingDetail(fastingDetail);
                 newReading.setDate(LocalDateTime.now());
 
-                readingDao.save(newReading);
+                readingRepository.save(newReading);
 
 
                 responseMsg.setMessage("User reading added");
@@ -58,9 +57,9 @@ public class ReadingService {
     }
 
     public List<Reading> getReadingsByUsername(String username) {
-        Optional<AppUser> user = userDao.findByUsername(username);
+        Optional<AppUser> user = userRepository.findByUsername(username);
         if(user.isPresent()){
-            return user.map(u -> readingDao.findByAppUser(u)).orElse(List.of());
+            return user.map(u -> readingRepository.findByAppUser(u)).orElse(List.of());
         }
         else{
             return new ArrayList<>();
@@ -68,14 +67,14 @@ public class ReadingService {
     }
 
     public Double calculateHba1c(String username) {
-        Optional<AppUser> appUser = userDao.findByUsername(username);
+        Optional<AppUser> appUser = userRepository.findByUsername(username);
         if(appUser.isEmpty()){
             throw new RuntimeException("User not found");
         }
 
         LocalDateTime threeMonthsAgo = LocalDateTime.now().minusMonths(3);
 
-        Double avgGlucose = readingDao.findAverageGlucoseLevel(appUser.get(), threeMonthsAgo);
+        Double avgGlucose = readingRepository.findAverageGlucoseLevel(appUser.get(), threeMonthsAgo);
 
         return avgGlucose != null ? (avgGlucose + 46.7) / 28.7 : 0.0;
     }
